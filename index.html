@@ -1,30 +1,80 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Acme Technologies | Careers</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#222}.header{background:white;border-bottom:1px solid #ddd;padding:20px 40px}.header h1{margin:0;font-size:24px}.header p{margin:5px 0 0;color:#666}.container{width:700px;max-width:90%;margin:35px auto;background:white;padding:35px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08)}h2{margin-top:0}.field{margin-bottom:24px}label{display:block;font-weight:bold;margin-bottom:7px}.required{color:#d93025}input{width:100%;padding:12px;border:1px solid #aaa;border-radius:5px;font-size:16px}input:focus{outline:2px solid #4285f4;border-color:#4285f4}.submit-button{margin-top:15px;width:100%;padding:14px;border:0;border-radius:5px;background:#1769aa;color:white;font-size:16px;font-weight:bold;cursor:pointer}.submit-button:hover{background:#12558a}.success{padding:15px;background:#e9f7ef;border:1px solid #79c99e;border-radius:5px}.error{color:#d93025}[hidden]{display:none!important}</style></head>
-<body><div class="header"><h1>Acme Technologies</h1><p>Software Engineer Intern Application</p></div><main class="container"><section id="signup"><h2>Create your candidate account</h2><p>Enter your email address to begin your application.</p><form id="signupForm"><div class="field"><label for="email">Email Address <span class="required">*</span></label><input id="email" type="email" required placeholder="name@example.com"></div><button class="submit-button">Continue</button></form></section><section id="pending" hidden><h2>Verify your email address</h2><p id="message">A verification link has been sent to your email address. Please verify your email address before continuing.</p><button id="continue" class="submit-button">Continue</button><p id="error" class="error" role="alert"></p></section></main><script>
-const $ = id => document.getElementById(id);
-const key = 'acme-link-verified';
-let pending = false;
-function refresh() {
-    if (pending && localStorage.getItem(key) === 'yes') {
-        $('message').textContent = 'Your email address has been verified.';
-        $('error').textContent = '';
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acme Technologies | Document Upload Test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#222}.header{background:white;border-bottom:1px solid #ddd;padding:20px 40px}.header h1{margin:0;font-size:24px}.header p{margin:5px 0 0;color:#666}.container{width:700px;max-width:92%;margin:35px auto;background:white;padding:35px;border-radius:8px;box-shadow:0 2px 10px #0001}h2{margin-top:0}.section-title{margin:35px 0 15px;padding-bottom:8px;border-bottom:1px solid #ddd;font-size:18px;font-weight:bold}.field{margin-bottom:22px;position:relative}label{display:block;font-weight:bold;margin-bottom:7px}input{width:100%;padding:12px;border:1px solid #aaa;border-radius:5px;font-size:16px;background:white}input:focus{outline:2px solid #4285f4;border-color:#4285f4}input[type=file]::file-selector-button{padding:8px 12px;margin-right:12px;cursor:pointer}.required{color:#d93025}.hint{font-size:13px;color:#777;margin:6px 0 12px}.file-status{font-size:13px;margin:8px 0;color:#276643;overflow-wrap:anywhere}.file-status.error{color:#b3261e}.submit-button{margin-top:25px;width:100%;padding:14px;border:0;border-radius:5px;background:#1769aa;color:white;font-size:16px;font-weight:bold;cursor:pointer}.submit-button:hover{background:#12558a}#result{display:none;margin-top:24px;padding:16px;background:#e9f7ef;border:1px solid #79c99e;border-radius:5px}#result pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}@media(max-width:550px){.container{padding:20px}.header{padding:20px}}
+</style>
+</head>
+<body>
+<header class="header"><h1>Acme Technologies</h1><p>Resume &amp; Cover Letter Test</p></header>
+<main class="container">
+<h2>Document Upload Form Test</h2>
+<p>Please attach your resume and cover letter to complete your application.</p>
+<form id="applicationForm">
+<div class="section-title">Resume</div>
+<div class="field">
+<label for="resume">Upload Resume <span class="required">*</span></label>
+<p class="hint" id="resumeHint">Accepted file formats: PDF and DOCX.</p>
+<input type="file" id="resume" name="resume" accept=".pdf,.docx" aria-describedby="resumeHint resumeStatus" required>
+<p id="resumeStatus" class="file-status" aria-live="polite">No resume uploaded.</p>
+</div>
+<div class="section-title">Cover Letter</div>
+<div class="field">
+<label for="coverLetter">Upload Cover Letter <span class="required">*</span></label>
+<p class="hint" id="coverLetterHint">Accepted file formats: PDF and DOCX.</p>
+<input type="file" id="coverLetter" name="cover_letter" accept=".pdf,.docx" aria-describedby="coverLetterHint coverLetterStatus" required>
+<p id="coverLetterStatus" class="file-status" aria-live="polite">No cover letter uploaded.</p>
+</div>
+<button class="submit-button" type="submit">Submit Application</button>
+</form>
+<div id="result" role="status"><strong>Application Sent! Form successfully completed (local test only).</strong><p>Collected file information:</p><pre id="output"></pre></div>
+</main>
+<script>
+const resume = document.getElementById('resume');
+const coverLetter = document.getElementById('coverLetter');
+const result = document.getElementById('result');
+function validateFile(input, status, label) {
+    const file = input.files[0];
+    input.setCustomValidity('');
+    status.classList.remove('error');
+    if (!file) {
+        status.textContent = `No ${label} uploaded.`;
+        return false;
     }
+    if (!/\.(pdf|docx)$/i.test(file.name) || file.size === 0) {
+        input.setCustomValidity('Please select a non-empty PDF or DOCX file.');
+        status.textContent = 'Please select a non-empty PDF or DOCX file.';
+        status.classList.add('error');
+        return false;
+    }
+    status.textContent = `Selected: ${file.name} (${file.size.toLocaleString()} bytes)`;
+    return true;
 }
-$('signupForm').addEventListener('submit', event => {
+function fileInfo(file) {
+    return {name:file.name, size_bytes:file.size, type:file.type, extension:file.name.split('.').pop().toLowerCase()};
+}
+const fields = [
+    [resume, document.getElementById('resumeStatus'), 'resume'],
+    [coverLetter, document.getElementById('coverLetterStatus'), 'cover letter']
+];
+fields.forEach(([input,status,label]) => input.addEventListener('change', () => {
+    result.style.display = 'none';
+    validateFile(input,status,label);
+}));
+document.getElementById('applicationForm').addEventListener('submit', event => {
     event.preventDefault();
-    localStorage.removeItem(key);
-    localStorage.setItem('acme-link-email', $('email').value.trim());
-    pending = true;
-    $('signup').hidden = true;
-    $('pending').hidden = false;
-});
-$('continue').addEventListener('click', () => {
-    if (localStorage.getItem(key) === 'yes') {
-        location.href = 'mock_application.html';
-    } else {
-        $('error').textContent = 'Please verify your email address before continuing.';
+    const valid = fields.map(args => validateFile(...args)).every(Boolean);
+    if (!valid || !event.currentTarget.reportValidity()) {
+        event.currentTarget.reportValidity();
+        return;
     }
+    document.getElementById('output').textContent = JSON.stringify({resume:fileInfo(resume.files[0]),cover_letter:fileInfo(coverLetter.files[0])},null,2);
+    result.style.display = 'block';
+    result.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
-window.addEventListener('storage', refresh);
-window.addEventListener('focus', refresh);
-</script></body></html>
+</script>
+</body>
+</html>
